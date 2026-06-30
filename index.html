@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusSwap — Cross-Chain Payments & DEX Aggregator</title>
+  <meta name="description" content="Instant, secure cross-chain swapping and bridging across over 85+ blockchain networks with gas abstraction.">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <!-- Particle Background Layer -->
+  <canvas id="particleCanvas"></canvas>
+
+  <div class="app">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <span class="logo-text">NexusSwap</span>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="swap">Swap</button>
+        <button class="nav-tab" data-tab="bridge">Bridge</button>
+        <button class="nav-tab" data-tab="pool">Pool</button>
+        <button class="nav-tab" data-tab="portfolio">Portfolio</button>
+      </nav>
+
+      <div class="header-right">
+        <div class="network-badge">
+          <span class="network-dot"></span>
+          <span>Mainnet</span>
+        </div>
+        <div id="headerWalletArea">
+          <button class="btn btn-primary btn-connect btn-connect-wallet">Connect Wallet</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY -->
+    <main class="main-content">
+
+      <!-- ================= SWAP PAGE ================= -->
+      <section class="page page-swap active">
+        <div class="swap-hero-badge">
+          <span>🚀</span> Powered by Cross-Chain Intent Solvers
+        </div>
+        <h1 class="swap-hero-title">Universal Token Swaps</h1>
+        <p class="swap-hero-sub">Get execution rates backed by meta-aggregation across 85+ chains instantly.</p>
+
+        <!-- Swap Widget Card -->
+        <div class="swap-card">
+          <div class="swap-card-inner">
+            <div class="swap-header">
+              <span class="swap-title">Swap Assets</span>
+              <button class="swap-settings" id="swapSettingsBtn" title="Settings">⚙️</button>
+            </div>
+
+            <!-- Input Box -->
+            <div class="token-input-box">
+              <div class="token-input-label">
+                <span>From</span>
+                <span class="token-balance-row">
+                  <span>Balance: <span id="swapFromBal">0.00</span></span>
+                  <span class="quick-btn" id="swapHalfBtn">HALF</span>
+                  <span class="quick-btn" id="swapMaxBtn">MAX</span>
+                </span>
+              </div>
+              <div class="token-input-row">
+                <input type="number" id="swapFromInput" class="token-amount-input" placeholder="0.0" step="any" min="0">
+                <div class="token-selector" id="swapFromSelect">
+                  <span class="token-icon" style="background: #627eea">⟠</span>
+                  <span class="token-name">ETH</span>
+                  <span class="token-selector-arrow">▼</span>
+                </div>
+              </div>
+              <div class="token-usd" id="swapFromUSD">$0.00</div>
+            </div>
+
+            <!-- Flip Direction Button -->
+            <div class="swap-direction">
+              <button class="swap-direction-btn" id="swapDirectionBtn" title="Switch Tokens">
+                ⇅
+              </button>
+            </div>
+
+            <!-- Output Box -->
+            <div class="token-input-box output">
+              <div class="token-input-label">
+                <span>To (Estimated)</span>
+                <span>Balance: <span id="swapToBal">0.00</span></span>
+              </div>
+              <div class="token-input-row">
+                <input type="number" id="swapToInput" class="token-amount-input" placeholder="0.0" readonly>
+                <div class="token-selector" id="swapToSelect">
+                  <span class="token-icon" style="background: #2775ca">💲</span>
+                  <span class="token-name">USDC</span>
+                  <span class="token-selector-arrow">▼</span>
+                </div>
+              </div>
+              <div class="token-usd" id="swapToUSD">$0.00</div>
+            </div>
+
+            <!-- Route Visualization (Dotted path) -->
+            <div class="route-bar hidden animate-fadeIn" id="swapRouteBar">
+              <!-- Dynamically rendered -->
+            </div>
+
+            <!-- Details Panel -->
+            <div class="swap-details">
+              <div class="swap-details-toggle" id="swapDetailsToggle">
+                <span>Transaction Details</span>
+                <span>▼</span>
+              </div>
+              <div class="swap-details-content hidden" id="swapDetailsContent">
+                <div class="detail-row">
+                  <span class="detail-label">Rate</span>
+                  <span class="detail-value" id="detailRate">-</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Minimum Received</span>
+                  <span class="detail-value" id="detailMinReceived">-</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Price Impact</span>
+                  <span class="detail-value" id="detailPriceImpact">-</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Slippage Tolerance</span>
+                  <span class="detail-value">0.5%</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Network Fee (Gas)</span>
+                  <span class="detail-value" id="detailFee">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button class="btn btn-primary btn-full btn-lg" style="margin-top: var(--space-4);" id="swapSubmitBtn">
+              Connect Wallet
+            </button>
+          </div>
+        </div>
+
+        <div class="swap-stats-row stagger-children">
+          <div class="swap-stat">
+            <div class="swap-stat-value">$12.4B</div>
+            <div class="swap-stat-label">Total Volume</div>
+          </div>
+          <div class="swap-stat">
+            <div class="swap-stat-value">8.2M</div>
+            <div class="swap-stat-label">Total Transactions</div>
+          </div>
+          <div class="swap-stat">
+            <div class="swap-stat-value">85+</div>
+            <div class="swap-stat-label">Supported Blockchains</div>
+          </div>
+          <div class="swap-stat">
+            <div class="swap-stat-value">~2.7s</div>
+            <div class="swap-stat-label">Average Execution</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BRIDGE PAGE ================= -->
+      <section class="page page-bridge">
+        <h1 class="swap-hero-title">Cross-Chain Bridge</h1>
+        <p class="swap-hero-sub">Move assets securely across different chains in a single click.</p>
+
+        <!-- Bridge Illustration -->
+        <div class="bridge-visual">
+          <div class="bridge-chain-box" id="bridgeFromChainBox">
+            <span class="bridge-chain-label">Source Chain</span>
+            <div class="chain-icon" style="background: #627eea">⟠</div>
+            <span class="bridge-chain-name">Ethereum</span>
+          </div>
+
+          <div class="bridge-connector">
+            <button class="btn btn-secondary btn-sm" id="swapChainsBtn" style="border-radius: 50%; width: 36px; height: 36px; padding: 0;">⇅</button>
+            <div class="bridge-beam"></div>
+            <span class="bridge-time">~ 2.7s execution</span>
+          </div>
+
+          <div class="bridge-chain-box" id="bridgeToChainBox">
+            <span class="bridge-chain-label">Destination Chain</span>
+            <div class="chain-icon" style="background: #9945ff">◎</div>
+            <span class="bridge-chain-name">Solana</span>
+          </div>
+        </div>
+
+        <!-- Bridge Inputs -->
+        <div class="bridge-amount-card glass">
+          <div class="token-input-box" style="margin-bottom: var(--space-4);">
+            <div class="token-input-label">
+              <span>Send amount</span>
+              <span>Balance: <span id="bridgeFromBal">0.00</span></span>
+            </div>
+            <div class="token-input-row">
+              <input type="number" id="bridgeFromInput" class="token-amount-input" placeholder="0.0" min="0">
+              <div class="token-selector" id="bridgeFromSelect">
+                <span class="token-icon" style="background: #627eea">⟠</span>
+                <span class="token-name">ETH</span>
+                <span class="token-selector-arrow">▼</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="token-input-box output" style="margin-bottom: var(--space-4);">
+            <div class="token-input-label">
+              <span>Receive (Estimated)</span>
+              <span>Balance: <span id="bridgeToBal">0.00</span></span>
+            </div>
+            <div class="token-input-row">
+              <input type="number" id="bridgeToInput" class="token-amount-input" placeholder="0.0" readonly>
+              <div class="token-selector" id="bridgeToSelect">
+                <span class="token-icon" style="background: #9945ff">◎</span>
+                <span class="token-name">SOL</span>
+                <span class="token-selector-arrow">▼</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" id="bridgeSubmitBtn">
+            Connect Wallet
+          </button>
+        </div>
+
+        <div class="bridge-chains-section">
+          <div class="bridge-chains-title">Supported Networks</div>
+          <div class="chain-grid stagger-children">
+            <div class="chain-card active">
+              <div class="chain-icon" style="background: #627eea">⟠</div>
+              <div class="chain-name">Ethereum</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #9945ff">◎</div>
+              <div class="chain-name">Solana</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #28a0f0">🔵</div>
+              <div class="chain-name">Arbitrum</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #0052ff">🔷</div>
+              <div class="chain-name">Base</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #ff0420">🔴</div>
+              <div class="chain-name">Optimism</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #8247e5">🟣</div>
+              <div class="chain-name">Polygon</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #f0b90b">🟡</div>
+              <div class="chain-name">BNB Chain</div>
+            </div>
+            <div class="chain-card">
+              <div class="chain-icon" style="background: #e84142">🔺</div>
+              <div class="chain-name">Avalanche</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= POOL PAGE ================= -->
+      <section class="page page-pool">
+        <div class="pool-header">
+          <div>
+            <h1 class="pool-title">Liquidity Pools</h1>
+            <p style="color: var(--text-secondary); font-size: var(--text-sm);">Earn trading fees by depositing pair assets into pools.</p>
+          </div>
+        </div>
+
+        <div class="pool-grid stagger-children" id="poolGrid">
+          <!-- Dynamically populated pools -->
+        </div>
+
+        <!-- Liquidity Positions -->
+        <div class="positions-section">
+          <div class="positions-title">
+            <span>💼</span> Your Active Positions
+          </div>
+          <div id="positionsList">
+            <!-- User positions here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PORTFOLIO PAGE ================= -->
+      <section class="page page-portfolio">
+        <div class="portfolio-header">
+          <h1 style="font-size: var(--text-lg); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Net Asset Value</h1>
+          <div class="portfolio-value" id="portfolioTotalUSD">$18,520.40</div>
+          <div class="portfolio-change positive">
+            <span>↗</span> +4.82% ($852.12) <span style="font-size: var(--text-xs); color: var(--text-muted); font-weight: normal; margin-left: var(--space-1);">24h</span>
+          </div>
+        </div>
+
+        <div class="portfolio-grid">
+          <!-- Main Area (Assets list) -->
+          <div class="portfolio-main">
+            <div class="portfolio-card glass">
+              <div class="portfolio-card-title">Token Assets</div>
+              <div style="overflow-x: auto;">
+                <table class="holdings-table">
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Price</th>
+                      <th>24h Change</th>
+                      <th>Balance</th>
+                      <th>Value</th>
+                      <th>Allocation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="holdingsTableBody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar (Metrics, History) -->
+          <div class="portfolio-sidebar">
+            <div class="portfolio-card glass">
+              <div class="portfolio-card-title">Chain Allocation</div>
+              <div id="chainBreakdownList" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                <!-- Dynamically rendered -->
+              </div>
+            </div>
+
+            <div class="portfolio-card glass">
+              <div class="portfolio-card-title">Recent Activity</div>
+              <div id="portfolioHistoryList" style="display: flex; flex-direction: column;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS & OVERLAYS ================= -->
+  
+  <!-- Wallet Connection Modal -->
+  <div class="modal-overlay" id="walletModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Connect Wallet</span>
+        <button class="modal-close" id="closeWalletModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="walletOptions">
+          <!-- Populated from data.js -->
+        </div>
+        <p style="font-size: 11px; text-align: center; color: var(--text-muted); margin-top: var(--space-4);">
+          By connecting your wallet, you agree to our Terms of Service.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Token Selector Modal -->
+  <div class="modal-overlay" id="tokenModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Select Token</span>
+        <button class="modal-close" id="closeTokenModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="tokenSearch" class="token-search" placeholder="Search name or address...">
+        
+        <div style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">Popular tokens</div>
+        <div class="popular-tokens" id="popularTokens">
+          <!-- Popular chips -->
+        </div>
+
+        <div style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2); border-top: 1px solid var(--glass-border); padding-top: var(--space-3);">Token List</div>
+        <div id="tokenList" style="display: flex; flex-direction: column; max-height: 240px;">
+          <!-- Dynamically populated list -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liquidity Supply Modal -->
+  <div class="modal-overlay" id="addLiquidityModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Supply Liquidity</span>
+        <button class="modal-close" id="closeLiquidityModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="token-input-box" style="margin-bottom: var(--space-4);">
+          <div class="token-input-label">
+            <span id="lpToken0Label">ETH</span> Amount
+          </div>
+          <div class="token-input-row">
+            <input type="number" id="lpToken0Input" class="token-amount-input" placeholder="0.0">
+          </div>
+        </div>
+
+        <div class="token-input-box" style="margin-bottom: var(--space-4);">
+          <div class="token-input-label">
+            <span id="lpToken1Label">USDC</span> Amount
+          </div>
+          <div class="token-input-row">
+            <input type="number" id="lpToken1Input" class="token-amount-input" placeholder="0.0">
+          </div>
+        </div>
+
+        <div class="slippage-panel">
+          <div style="font-size: var(--text-xs); color: var(--text-secondary); display: flex; justify-content: space-between;">
+            <span>Share of Pool Estimate</span>
+            <span class="mono" id="lpShareOfPool" style="color: var(--emerald-400); font-weight: 600;">0.00%</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" id="lpSubmitBtn">Add Liquidity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Files -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/wallet.js"></script>
+  <script src="js/swap.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
